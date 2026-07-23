@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: "006"
+      author: pcavezzan
+      comment: "Contract phase : passage de email en NOT NULL, protégé par une garde."
+      # Garde 'échouer tôt et clairement' : on refuse d'appliquer la contrainte
+      # NOT NULL tant qu'il reste des lignes email IS NULL. Sinon la migration
+      # échouerait de façon opaque au milieu de l'ALTER TABLE.
+      preConditions:
+        - onFail: HALT
+        - sqlCheck:
+            expectedResult: "0"
+            sql: SELECT COUNT(*) FROM users WHERE email IS NULL
+      changes:
+        - addNotNullConstraint:
+            tableName: users
+            columnName: email
+            columnDataType: varchar(255)

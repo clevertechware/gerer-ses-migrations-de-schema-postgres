@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: "002"
+      author: pcavezzan
+      changes:
+        - addColumn:
+            tableName: users
+            columns:
+              - column:
+                  name: validated
+                  type: boolean
+                  defaultValueBoolean: false
+                  # Migration de schéma simple. Depuis PostgreSQL 11, ajouter une
+                  # colonne avec une valeur par défaut (même NOT NULL) est du DDL
+                  # rapide : pas de réécriture de table, verrou très bref.
+                  remarks: "DDL rapide sous PG11+ : ajout de colonne avec DEFAULT sans réécriture de table."
+                  constraints:
+                    nullable: false

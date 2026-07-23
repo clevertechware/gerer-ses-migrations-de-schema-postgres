@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: "005"
+      author: pcavezzan
+      comment: "Expand phase 3 : index sur email."
+      # ATTENTION : createIndex de Liquibase génère un CREATE INDEX classique
+      # (verrou sur les écritures). Sur une grosse table en production, préférer
+      # un changeType 'sql' avec CREATE INDEX CONCURRENTLY, et marquer le changeSet
+      # 'runInTransaction: false' (CONCURRENTLY est interdit dans une transaction,
+      # or Liquibase enveloppe chaque changeSet dans une transaction par défaut).
+      # Ici on garde le createIndex simple pour que la démo tourne de bout en bout.
+      changes:
+        - createIndex:
+            indexName: idx_users_email
+            tableName: users
+            columns:
+              - column:
+                  name: email

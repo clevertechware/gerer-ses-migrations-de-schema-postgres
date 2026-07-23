@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: "003"
+      author: pcavezzan
+      comment: "Expand phase 1 : ajout de la colonne email en nullable."
+      changes:
+        - addColumn:
+            tableName: users
+            columns:
+              - column:
+                  name: email
+                  type: varchar(255)
+                  remarks: "Phase expand : colonne nullable, aucune contrainte NOT NULL pour l'instant."

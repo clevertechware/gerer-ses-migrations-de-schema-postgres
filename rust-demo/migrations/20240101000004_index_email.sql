@@ -1,0 +1,24 @@
+-- Expand / Contract — phase 3 (index) : on indexe la colonne avant de la contraindre.
+--
+-- ⚠️ CAVEAT sqlx : chaque migration est exécutée DANS UNE TRANSACTION par défaut.
+-- Or `CREATE INDEX CONCURRENTLY` est INTERDIT dans une transaction (PostgreSQL lève
+-- « CREATE INDEX CONCURRENTLY cannot run inside a transaction block »).
+--
+-- Pour ce demo, on utilise un CREATE INDEX classique (non concurrent) : il pose un
+-- verrou en écriture sur la table le temps de construire l'index, mais la migration
+-- passe telle quelle avec sqlx::migrate!().
+CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
+
+-- EN PRODUCTION, sur une table volumineuse et fortement sollicitée, on veut éviter ce
+-- verrou. Deux options avec sqlx 0.7+/0.8 :
+--
+--   1) Annoter CETTE migration pour qu'elle s'exécute HORS transaction, en plaçant
+--      « -- no-transaction » comme toute première ligne du fichier, puis utiliser :
+--         CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_users_email ON users(email);
+--      (sqlx lit cette annotation et positionne le flag no_tx sur la migration.)
+--      Attention : hors transaction, si la création échoue, l'index reste INVALID et
+--      la migration est marquée « dirty » — il faut nettoyer manuellement avant de rejouer.
+--
+--   2) Sortir cette étape du flot embarqué et la jouer hors-bande via `sqlx migrate run`.
+--
+-- Voir le README pour le détail.

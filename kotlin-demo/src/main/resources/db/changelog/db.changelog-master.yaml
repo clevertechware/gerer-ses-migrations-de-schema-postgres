@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/001-create-users.yaml
+  - include:
+      file: db/changelog/002-add-validated.yaml
+  - include:
+      file: db/changelog/003-add-email-nullable.yaml
+  - include:
+      file: db/changelog/004-backfill-email.yaml
+  - include:
+      file: db/changelog/005-index-email.yaml
+  - include:
+      file: db/changelog/006-email-not-null.yaml

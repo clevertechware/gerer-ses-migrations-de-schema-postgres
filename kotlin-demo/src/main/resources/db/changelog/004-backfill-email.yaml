@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: "004"
+      author: pcavezzan
+      comment: "Expand phase 2 : backfill DML de email. sqlFile est idiomatique dès que le SQL dépasse une ligne triviale ou doit rester lisible/relu en review."
+      changes:
+        - sqlFile:
+            path: db/changelog/sql/backfill-email.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false

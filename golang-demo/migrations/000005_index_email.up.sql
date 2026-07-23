@@ -1,0 +1,14 @@
+-- Phase "expand" (3/3) : on indexe la colonne avant de poser NOT NULL, pour
+-- que la validation de la contrainte (migration suivante) et les requêtes
+-- applicatives sur email restent rapides.
+--
+-- En production, on utiliserait CREATE INDEX CONCURRENTLY pour ne pas
+-- verrouiller la table en écriture pendant la construction de l'index. Mais
+-- golang-migrate exécute chaque migration dans une transaction, et
+-- CONCURRENTLY ne peut pas s'exécuter dans une transaction. Pour que ce démo
+-- reste exécutable de bout en bout avec le driver pgx5 transactionnel, on
+-- utilise ici un CREATE INDEX classique (acceptable sur une petite table) ;
+-- en production, cette étape serait isolée dans son propre run non
+-- transactionnel (script à part, ou option -tx=false d'un outil qui le
+-- supporte) plutôt que d'être bundlée dans les migrations au démarrage.
+CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
