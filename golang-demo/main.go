@@ -57,7 +57,7 @@ func main() {
 	mux.HandleFunc("GET /users", handleListUsers(pool))
 
 	log.Printf("listening on %s", addr)
-	if err := http.ListenAndServe(addr, mux); err != nil {
+	if err = http.ListenAndServe(addr, mux); err != nil {
 		log.Fatalf("server error: %v", err)
 	}
 }
@@ -79,19 +79,19 @@ func handleListUsers(pool *pgxpool.Pool) http.HandlerFunc {
 		users := []User{}
 		for rows.Next() {
 			var u User
-			if err := rows.Scan(&u.ID, &u.Name, &u.Email, &u.Validated, &u.CreatedAt); err != nil {
+			if err = rows.Scan(&u.ID, &u.Name, &u.Email, &u.Validated, &u.CreatedAt); err != nil {
 				http.Error(w, err.Error(), http.StatusInternalServerError)
 				return
 			}
 			users = append(users, u)
 		}
-		if err := rows.Err(); err != nil {
+		if err = rows.Err(); err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		if err := json.NewEncoder(w).Encode(users); err != nil {
+		if err = json.NewEncoder(w).Encode(users); err != nil {
 			log.Printf("encoding response: %v", err)
 		}
 	}
